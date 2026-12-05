@@ -1,0 +1,6 @@
+# Explicit native pin names: Quartus register collections lose the divider Q.
+# Preserve the exact /6 relationship; independent rounded clocks create false
+# near-zero setup edges between the GB and pixel domains.
+create_generated_clock -name gb_clk -source {clockgen|pll|auto_generated|pll1|clkout0} -master_clock {clockgen|pll|auto_generated|pll1|clk[0]} -divide_by 6 {machine|gb_clk|Q}
+if {[llength [get_clocks -exact gb_clk]] != 1} { error "Missing Game Boy clock constraint" }
+set_clock_groups -asynchronous -group [get_clocks -exact clk] -group [get_clocks -exact {clockgen|pll|auto_generated|pll1|clk[0] gb_clk}]

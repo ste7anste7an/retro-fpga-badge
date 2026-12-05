@@ -1,0 +1,38 @@
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE22E22C8
+set_global_assignment -name TOP_LEVEL_ENTITY top
+set_global_assignment -name SDC_FILE rtl.sdc
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "3.3-V LVTTL"
+set_location_assignment PIN_25 -to clk
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to ps2_clk
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to ps2_data
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 4
+set_global_assignment -name SEARCH_PATH ../RTL/core
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/gameboy_soc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/gameboy_video.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/ps2_receiver.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/spi_bridge.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/top.sv
+set_global_assignment -name VERILOG_FILE ../RTL/video_clock.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/alu.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/boy.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/brom.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/clk_div.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/control.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/cpu.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/dma.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/edgedet.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/mbc5.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/ppu.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/regfile.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/serial.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/singleport_ram.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/singlereg.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/sound.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/sound_channel_mix.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/sound_length_ctr.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/sound_noise.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/sound_square.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/sound_vol_env.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/sound_wave.v
+set_global_assignment -name VERILOG_FILE ../RTL/core/timer.v

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Badge emulators</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#0d1719;color:#e0eae5}body{max-width:760px;margin:6vh auto;padding:24px}a{color:#b6ed92}h1{font-size:2rem;margin:10px 0}.eyebrow{letter-spacing:.14em;color:#9ebbad;font-size:.8rem}section{border:1px solid #3c5950;border-radius:12px;background:#172522;padding:24px;margin:24px 0}.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}.choice{display:block;border:1px solid #537365;border-radius:8px;padding:18px;cursor:pointer}.choice:has(input:checked){background:#2b4333;border-color:#b6ed92}.choice strong{display:block;font-size:1.2rem;margin:8px 0}.choice span{color:#b4c6bc;font-size:.9rem}.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}button{font:inherit;border:1px solid #8dac90;border-radius:6px;padding:11px 16px;cursor:pointer;color:#142118;background:#b6ed92}button.secondary{color:#e0eae5;background:transparent}button:disabled{opacity:.5;cursor:wait}.hint{color:#afc2b9;line-height:1.6}#message{min-height:1.5em;color:#c9edae;white-space:pre-line}@media(max-width:520px){.choices{grid-template-columns:1fr}body{margin:2vh auto;padding:16px}}
+</style></head><body>
+<p class="eyebrow">TUDCTF2026 / FPGA + ESP32</p><h1>Choose your emulator</h1>
+<p class="hint" id="current">Connecting to badge…</p><a href="/">Return to running emulator →</a> · <a href="/gamepad">Gamepad settings</a>
+<section><form id="bootForm"><h2>Boot selection</h2><div class="choices">
+<label class="choice"><input type="radio" name="boot" value="gameboy" required><strong>Game Boy</strong><span>Four shades · VGA + web<br>16/32 KiB ROM-only cartridges</span></label>
+<label class="choice"><input type="radio" name="boot" value="trs80" required><strong>TRS-80 Model I</strong><span>Level II BASIC · VGA + web + LCD<br>Cassettes, instant loading and debugger</span></label>
+</div><div class="buttons"><button id="restart" type="submit" disabled>Save and restart now</button><button id="save" class="secondary" type="submit" disabled>Save for next boot</button></div></form>
+<p class="hint">Restarting ends the current game or BASIC session. Saved cassettes, ROM files and Wi-Fi settings are kept. Both emulators start with sound muted.</p><p id="message" role="status" aria-live="polite"></p></section>
+<p class="hint">Wi-Fi settings are shared between the two emulators. Change them in either emulator’s settings panel. Only one FPGA core runs at a time.</p>
+<script>
+'use strict';
+let state;const form=document.querySelector('#bootForm'),message=document.querySelector('#message');
+const label=k=>k==='trs80'?'TRS-80 Model I':'Game Boy';
+function buttons(disabled){form.querySelectorAll('button,input').forEach(e=>e.disabled=disabled)}
+async function api(method,body){const r=await fetch('/api/boot',{method,cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});if(!r.ok)throw Error(await r.text());return r.json()}
+async function init(){try{state=await api('GET');form.elements.boot.value=state.boot;document.querySelector('#current').textContent=`Running: ${label(state.active)}. Saved boot choice: ${label(state.boot)}.`;buttons(false)}catch(e){message.textContent='Cannot read badge: '+e.message}}
+async function reconnect(boot,oldId){for(let i=0;i<50;i++){await new Promise(r=>setTimeout(r,1500));try{const next=await api('GET');if(next.boot_id!==oldId&&next.active===boot){location.assign('/');return}}catch(e){}}message.textContent='Restart is taking longer than expected. Reconnect to the badge Wi-Fi and open this page again.'}
+form.addEventListener('submit',async e=>{e.preventDefault();const boot=form.elements.boot.value,restart=e.submitter?.id==='restart';buttons(true);message.textContent='Saving…';try{const old=state.boot_id;state=await api('POST',{boot,restart});document.querySelector('#current').textContent=`Running: ${label(state.active)}. Saved boot choice: ${label(state.boot)}.`;if(restart){message.textContent=`Restarting into ${label(boot)}…`;reconnect(boot,old)}else{message.textContent=`Saved. ${label(boot)} will start on the next boot.`;buttons(false)}}catch(error){message.textContent=error.message;buttons(false)}});
+init();
+</script></body></html>

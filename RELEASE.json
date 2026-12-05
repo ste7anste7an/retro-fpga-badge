@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "prepared": "2026-12-05",
+  "target": "TUDCTF2026 / ESP32-S3 8MB / AGM AG10KL144H",
+  "esp_idf": "v6.0.1",
+  "application_bytes": 1843856,
+  "application_sha256": "3398a95595efb5c0ee268b6ce561a11318aaa91f9f8796b2847a0ccae93ebf48",
+  "application_partition_bytes": 2097152,
+  "fpga_bitstreams": {
+    "starter/bitstreams/trs80-volume.bin": "512a61a008931602a8640468af0b00ce6673473857ee52fd35eca35a32132830",
+    "gameboy/bitstreams/gameboy.bin": "ca9bda0fdb65062f69cd86523db348f95045ae7ff3d0385cc4c027ea97557b21"
+  },
+  "checks": {
+    "clean_esp_build": "passed",
+    "build_wrapper_and_packaging": "passed",
+    "host_policy_and_mapping_tests": "passed",
+    "setup_rom_real_z80_simulation": "passed",
+    "browser_installer_mock_usb": "passed",
+    "trs80_browser_rom_upload": "passed",
+    "release_image_hashes_and_ranges": "passed",
+    "commercial_system_rom_excluded": "passed",
+    "physical_flash_of_public_build": "not performed",
+    "github_pages_deployment": "not performed"
+  }
+}

@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRS-80 · Model I</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#111713;color:#e3eee5}*{box-sizing:border-box}body{max-width:1060px;margin:32px auto;padding:0 20px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:28px;margin-bottom:4px}small,.hint{color:#a7b9aa}main{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;margin-top:24px}section{border:1px solid #34463a;border-radius:12px;padding:20px;background:#18211b}h2{font-size:18px;margin:0 0 16px}canvas{width:100%;image-rendering:pixelated;background:#000;outline:1px solid #405744;border-radius:4px}button,input,select{font:inherit;border:1px solid #506657;border-radius:6px;padding:9px;background:#25342a;color:inherit}button{cursor:pointer}button:hover{background:#36513e}input,select{max-width:100%}input[type=text],input[type=password]{width:100%}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.row input{flex:1;min-width:100px}.hint{font-size:13px;line-height:1.5}.full{grid-column:1/-1}label{display:block;font-size:13px;color:#b8cbbc;margin-bottom:5px}.pins{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#message{padding:10px 0;color:#a9f5b5;min-height:42px;white-space:pre-wrap}a{color:#aff0bc}#fileList{width:100%}#status{font-size:13px}.danger{color:#ffbdb4}@media(max-width:750px){main{grid-template-columns:1fr}.pins{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header><div><h1>TRS-80 <small>Model I</small></h1><small>Level II BASIC · 32 KB RAM · green phosphor</small></div><button id="reset">Reset machine</button></header>
+<div id="message" role="status" aria-live="polite"></div>
+<main><section><h2>Screen</h2><canvas id="screen" width="320" height="240" tabindex="0" aria-label="TRS-80 screen; click then type"></canvas><p class="hint">Click the screen to type or play. Held keys and arrow keys are supported. Enter accepts the MEM SIZE? default. The LCD, VGA and browser show the same video memory.</p><form id="typing" class="row"><input id="text" type="text" aria-label="Text to type" placeholder='PRINT "HELLO"'><button>Type + Enter</button></form><div class="row"><button data-key="13">Enter</button><button data-key="3">Break</button><button data-key="12">Clear</button><button data-key="8">Backspace</button></div><div class="row"><label for="volume">FPGA volume</label><input id="volume" type="range" min="0" max="100" value="0" aria-label="FPGA volume"><output id="volumeValue" for="volume">0% (muted)</output><button id="mute" type="button">Mute</button></div><p class="hint">F46 audio starts muted after ESP restart. Fit the low-pass filter before enabling sound: R3 10 kΩ, R4 2.2 kΩ, plus 10 nF from their junction to GND; add a 1 µF series audio coupling capacitor to a powered amplifier; the Olimex board does not include that capacitor.</p><div id="status">Connecting…</div></section>
+<section><h2>Cassette library</h2><select id="fileList" size="7" aria-label="Saved cassette files"></select><div class="row"><button id="instant">Instant load</button><button id="play">Load tape</button><a id="download" href="#" download>Download</a><button id="delete" class="danger">Delete</button></div><p class="hint">Instant load starts machine-code SYSTEM .CAS or .CMD programs directly over SPI, usually in under a second. BASIC tapes use Load tape, then CLOAD. For normal machine-code tape playback use SYSTEM and the tape name.</p><form id="upload"><label for="file">Upload CAS / CMD program</label><div class="row"><input type="file" id="file" accept=".cas,.cmd"><button>Upload</button></div></form><hr><label for="recordName">New recording</label><div class="row"><input type="text" id="recordName" value="program.cas"><button id="record">Record</button><button id="stop">Stop</button></div><p class="hint">Click Record, enter CSAVE "A" in BASIC, then click Stop after saving finishes. Stop writes the recording to flash.</p></section>
+<section class="full"><label><input id="debugEnabled" type="checkbox"> Enable debugger</label><p class="hint">Off by default: no debugger polling. Switching off clears the execution breakpoint and resumes the CPU.</p><details id="debugDetails"><summary><strong>Z80 debugger and disassembler</strong></summary><p id="debugState" class="hint">Debugger off</p><fieldset id="debugControls" disabled style="border:0;padding:0;min-width:0"><div class="row"><button data-debug="pause">Pause</button><button data-debug="resume">Resume</button><button data-debug="step">Step instruction</button><button data-debug="reset">Reset</button><label><input id="debugLive" type="checkbox" checked> Live refresh</label></div><pre id="registers" style="white-space:pre-wrap"></pre><div class="row"><label>Breakpoint (hex)<input id="breakAddress" value="0000" maxlength="4" size="5"></label><button id="setBreak">Set breakpoint</button><button id="clearBreak">Clear breakpoint</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px"><div><div class="row"><label><input id="followPC" type="checkbox" checked> Follow PC</label><label>Disassemble (hex)<input id="disasmAddress" value="0000" maxlength="4" size="5"></label></div><pre id="disassembly" style="max-height:400px;overflow:auto"></pre></div><div><div class="row"><label>RAM address (hex)<input id="memoryAddress" value="4000" maxlength="4" size="5"></label><button id="inspect">Inspect</button></div><pre id="memoryDump" style="max-height:400px;overflow:auto;font-size:12px"></pre></div></div><div class="row"><label>Write address (hex)<input id="pokeAddress" value="4000" maxlength="4" size="5"></label><input id="pokeBytes" placeholder="Hex bytes, e.g. 3E 12 00" aria-label="RAM bytes"><button id="poke">Write RAM (pauses CPU)</button></div><p class="hint">Registers are captured atomically in the FPGA. Live RAM can change while running; pause for a consistent view. Stepping preserves CPU state and treats CB/ED/DD/FD-prefixed instructions as one instruction. One execution breakpoint is available. Pause/step stops cassette activity. Instant load resets the CPU and starts the program’s entry address; use Reset to return to BASIC.</p></fieldset></details></section><section class="full"><h2>Display and Wi-Fi settings</h2><p><a href="/backlight">TFT backlight brightness and GPIO control</a></p><section><h2>TRS-80 system ROM</h2><p>Supply a Model I Level II 12 KiB ROM to run BASIC. It is stored on the badge and retained by application updates. Without it, an original setup monitor runs.</p><input id="systemRom" type="file" accept=".rom,.bin"><button type="button" id="uploadSystemRom">Upload system ROM and restart</button><p id="romMessage" role="status"></p></section>
+<form id="configuration"><div class="pins"><div><label>SCLK GPIO<input name="sclk" type="number" required></label></div><div><label>MOSI GPIO<input name="mosi" type="number" required></label></div><div><label>CS GPIO<input name="cs" type="number" required></label></div><div><label>D/C GPIO<input name="dc" type="number" required></label></div><div><label>RESET GPIO<input name="rst" type="number" required></label></div><div><label>MADCTL orientation (decimal)<input name="madctl" type="number" min="0" max="255" required></label></div><div><label>Wi-Fi mode<select name="wifi_mode" id="wifiMode"><option value="ap">Access point</option><option value="sta">Join existing Wi-Fi</option></select></label></div><div class="station"><label>Existing 2.4 GHz network<input name="sta_ssid" type="text" maxlength="32"></label></div><div class="station"><label>Existing-network password<input name="sta_password" type="password" minlength="8" maxlength="63" placeholder="Blank keeps saved password"></label></div><div><label>AP / recovery network name<input name="ssid" type="text" maxlength="32" required></label></div><div><label>New AP / recovery password<input name="password" type="password" placeholder="Leave blank to keep" minlength="8" maxlength="63"></label></div></div><p class="hint">Station mode joins a 2.4 GHz WPA2-Personal network and switches the AP off. Find its DHCP address in your router’s clients or the USB boot log (hostname trs80- followed by the device MAC suffix). If it cannot get an address for 30 seconds, the recovery AP starts automatically. Save and restart to apply.</p><p class="hint">ILI9341, 320×240 landscape. Defaults: SCLK 41, MOSI 42, CS 9, D/C 3, RESET 2. GPIO2 touch is disabled. GPIO3 is a boot strap: do not let the display force its level during reset. GPIO21/47/48 share LEDs. Allowed GPIOs: 2, 3, 9, 21, 41, 42, 47, 48; each must be unique.</p><div class="row"><button>Save settings</button><button id="reboot" type="button">Restart ESP32 to apply</button></div></form></section></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),note=t=>$('#message').textContent=t;
+async function request(url,options={}){const r=await fetch(url,options);if(!r.ok)throw Error(await r.text());return r;}
+async function action(action,name){const r=await request('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,name})});note(await r.text());}
+async function keys(text){await request('/api/key',{method:'POST',body:text});}
+const safe=fn=>(...args)=>{if(args[0] instanceof Event)args[0].preventDefault();return Promise.resolve().then(()=>fn(...args)).catch(e=>note(e.message));};
+let volumeActual=0,volumePending=null,volumeSending=false,volumeTimer=0;
+function showVolume(v){$('#volume').value=v;$('#volumeValue').textContent=v?`${v}%`:'0% (muted)';}
+async function sendVolume(v){
+ volumePending=v;if(volumeSending)return;volumeSending=true;
+ try{while(volumePending!==null){
+  const wanted=volumePending;volumePending=null;
+  const d=await(await request('/api/audio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({volume:wanted})})).json();
+  volumeActual=d.volume;if(volumePending===null&&!volumeTimer)showVolume(volumeActual);
+ }}catch(e){volumePending=null;showVolume(volumeActual);note(e.message);}
+ finally{volumeSending=false;}
+}
+$('#volume').oninput=()=>{
+ const v=Number($('#volume').value);showVolume(v);clearTimeout(volumeTimer);
+ volumeTimer=setTimeout(()=>{volumeTimer=0;sendVolume(v);},120);
+};
+$('#mute').onclick=()=>{clearTimeout(volumeTimer);volumeTimer=0;showVolume(0);sendVolume(0);};
+function selected(){const n=$('#fileList').value;if(!n)throw Error('Select a cassette file first.');return n;}
+async function refresh(){const files=await(await request('/api/files')).json();const chosen=$('#fileList').value;$('#fileList').replaceChildren();for(const f of files){const o=document.createElement('option');o.value=f.name;o.textContent=`${f.name} · ${f.size} bytes`;$('#fileList').append(o);}$('#fileList').value=chosen;download();}
+function download(){const n=$('#fileList').value;$('#download').href=n?'/api/files/'+encodeURIComponent(n):'#';$('#download').download=n;}
+$('#fileList').onchange=download;
+$('#reset').onclick=safe(async()=>{if(confirm('Reset the TRS-80? Unsaved RAM contents will be cleared.'))await action('reset');});
+$('#instant').onclick=safe(async()=>{note('Loading program over SPI…');await action('fastload',selected());await refreshDebug();});
+$('#play').onclick=safe(async()=>{await action('play',selected());note('Tape ready. Type CLOAD (or SYSTEM) on the TRS-80.');});
+$('#record').onclick=safe(async()=>{await action('record',$('#recordName').value);note('Recording armed. Type CSAVE "A", then click Stop when finished.');});
+$('#stop').onclick=safe(async()=>{await action('stop');await refresh();const s=await(await request('/api/status')).json();note(s.tape);});
+$('#delete').onclick=safe(async()=>{const n=selected();if(confirm(`Delete ${n}?`)){await request('/api/files/'+encodeURIComponent(n),{method:'DELETE'});await refresh();}});
+$('#upload').onsubmit=safe(async e=>{e.preventDefault();const f=$('#file').files[0];if(!f)throw Error('Choose a cassette file.');note('Uploading…');await request('/api/files/'+encodeURIComponent(f.name),{method:'PUT',body:f});await refresh();$('#fileList').value=f.name;download();note('Upload complete.');});
+$('#typing').onsubmit=safe(async e=>{e.preventDefault();await keys($('#text').value+'\r');$('#text').value='';});
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=safe(()=>keys(String.fromCharCode(Number(b.dataset.key)))));
+// Screen input represents held keys, independent of the queued text/UART input.
+const heldKeys=new Map(),keyPackets=[];let sendingKeys=false;
+function keyRows(key){
+ const rows=new Uint8Array(8),special={Enter:1,Home:2,Escape:4,Delete:4,ArrowUp:8,ArrowDown:16,ArrowLeft:32,Backspace:32,ArrowRight:64,' ':128};
+ if(key==='Shift'){rows[7]=1;return rows;}
+ if(special[key]){rows[6]=special[key];return rows;}
+ if(key.length!==1)return null;
+ const c=key.toUpperCase().charCodeAt(0);
+ if(c>=64&&c<=90){const n=c-64;rows[n>>3]=1<<(n&7);return rows;}
+ if(c>=48&&c<=57){const n=c-48;rows[4+(n>>3)]=1<<(n&7);return rows;}
+ const normal=':;,-./',shifted='*+<=>?';
+ for(let i=0;i<6;i++)if(key===normal[i]||key===shifted[i]){rows[5]=1<<(i+2);rows[7]=key===shifted[i]?1:0;return rows;}
+ if(c>=33&&c<=41){const n=c-32;rows[4+(n>>3)]=1<<(n&7);rows[7]=1;return rows;}
+ return null;
+}
+function heldMatrix(){const rows=new Uint8Array(8);for(const r of heldKeys.values())for(let i=0;i<8;i++)rows[i]|=r[i];return rows;}
+async function pumpKeys(){
+ if(sendingKeys)return;sendingKeys=true;
+ try{while(keyPackets.length){
+  const body=keyPackets.shift(),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),1500);
+  try{await request('/api/keys',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body,signal:controller.signal,keepalive:true});}
+  finally{clearTimeout(timeout);}
+ }}catch(e){keyPackets.length=0;heldKeys.clear();note('Keyboard connection interrupted; release keys and try again.');}
+ finally{sendingKeys=false;}
+}
+function sendHeldKeys(){
+ if(keyPackets.length>=32){heldKeys.clear();keyPackets.length=0;note('Keyboard link is slow; keys released.');}
+ keyPackets.push(heldMatrix());pumpKeys();
+}
+function releaseHeldKeys(){if(heldKeys.size||keyPackets.length){heldKeys.clear();keyPackets.length=0;sendHeldKeys();}}
+$('#screen').onkeydown=e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const rows=keyRows(e.key),id=e.code||e.key;if(!rows)return;e.preventDefault();
+ if(e.repeat||heldKeys.has(id))return;
+ heldKeys.set(id,rows);sendHeldKeys();
+};
+window.addEventListener('keyup',e=>{const id=e.code||e.key;if(heldKeys.delete(id)){e.preventDefault();sendHeldKeys();}});
+$('#screen').addEventListener('blur',releaseHeldKeys);
+window.addEventListener('blur',releaseHeldKeys);
+window.addEventListener('pagehide',releaseHeldKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseHeldKeys();});
+// Renew the one-second ESP key lease, without adding packets behind input events.
+setInterval(()=>{if(heldKeys.size&&!sendingKeys&&!keyPackets.length)sendHeldKeys();},250);
+function wifiFields(){const sta=$('#wifiMode').value==='sta';document.querySelectorAll('.station').forEach(e=>{e.hidden=!sta;e.querySelector('input').disabled=!sta;});$('#configuration').elements.sta_ssid.required=sta;}
+$('#wifiMode').onchange=wifiFields;
+$('#configuration').onsubmit=safe(async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));for(const k of ['sclk','mosi','cs','dc','rst','madctl'])d[k]=Number(d[k]);const r=await request('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});note(await r.text());});
+$('#reboot').onclick=safe(async()=>{if(confirm('Restart the ESP32 and reset the TRS-80?')){await request('/api/reboot',{method:'POST'});note('Restarting. Reconnect to Wi-Fi if its settings changed, then reload this page.');}});
+const hex=(n,w=4)=>Number(n).toString(16).toUpperCase().padStart(w,'0');
+function address(selector){const value=$(selector).value.trim();if(!/^[0-9a-f]{1,4}$/i.test(value))throw Error('Use a hex address from 0000 to FFFF.');return parseInt(value,16);}
+async function debugCommand(action,extra={}){await request('/api/debug',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});await refreshDebug();}
+document.querySelectorAll('[data-debug]').forEach(b=>b.onclick=safe(async()=>{if(b.dataset.debug==='reset'&&!confirm('Reset and clear RAM?'))return;await debugCommand(b.dataset.debug);}));
+$('#setBreak').onclick=safe(()=>debugCommand('breakpoint',{address:address('#breakAddress'),enabled:true}));
+$('#clearBreak').onclick=safe(()=>debugCommand('breakpoint',{address:address('#breakAddress'),enabled:false}));
+$('#inspect').onclick=safe(()=>refreshDebug());
+$('#poke').onclick=safe(()=>debugCommand('poke',{address:address('#pokeAddress'),bytes:$('#pokeBytes').value}));
+async function refreshDebug(){
+ if(!$('#debugEnabled').checked)return;
+ let url='/api/debug?addr='+hex(address('#memoryAddress'));
+ if(!$('#followPC').checked)url+='&disasm='+hex(address('#disasmAddress'));
+ const d=await(await request(url)).json(),r=d.registers;
+ if(!$('#debugEnabled').checked)return;
+ $('#debugState').textContent=(d.paused?'Paused':d.running?'Running':'Reset')+(d.break_enabled?' · breakpoint '+hex(d.breakpoint):'')+(r.HALT?' · Z80 HALT':'');
+ const flags=['S','Z','5','H','3','PV','N','C'].map((name,i)=>((r.AF>>(7-i))&1)?name:'·').join(' ');
+ $('#registers').textContent=['PC','SP','AF','BC','DE','HL','IX','IY','AF2','BC2','DE2','HL2','IR'].map(k=>k+'='+hex(r[k])).join('  ')+'\nFlags: '+flags+'  IM='+((r.INT>>8)&3)+'  IFF1='+(r.INT&1);
+ $('#disassembly').textContent=d.disassembly.map(l=>(l.address===r.PC?'> ':'  ')+hex(l.address)+'  '+l.bytes.padEnd(14)+' '+l.text).join('\n');
+ const bytes=d.memory.match(/../g)||[];let lines=[];
+ for(let i=0;i<bytes.length;i+=16){const row=bytes.slice(i,i+16);lines.push(hex((d.memory_address+i)&65535)+'  '+row.join(' ')+'  '+row.map(v=>{const c=parseInt(v,16);return c>=32&&c<127?String.fromCharCode(c):'.';}).join(''));}
+ $('#memoryDump').textContent=lines.join('\n');
+}
+$('#debugEnabled').onchange=safe(async()=>{
+ const toggle=$('#debugEnabled'),enabled=toggle.checked;toggle.disabled=true;
+ $('#debugControls').disabled=!enabled;
+ try{
+  if(enabled){$('#debugDetails').open=true;await refreshDebug();}
+  else{
+   await request('/api/debug',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'disable'})});
+   $('#debugDetails').open=false;$('#debugState').textContent='Debugger off; CPU resumed; breakpoint cleared';
+  }
+ }catch(e){toggle.checked=!enabled;$('#debugControls').disabled=enabled;throw e;}
+ finally{toggle.disabled=false;}
+});
+async function pollDebug(){if($('#debugEnabled').checked&&$('#debugDetails').open&&$('#debugLive').checked){try{await refreshDebug();}catch(e){$('#debugState').textContent=e.message;}}setTimeout(pollDebug,1000);}
+// FONT_DATA is generated from the same original 4x7 font used by the LCD.
+const font=[[0,0,0,0,0,0,0],[4,4,4,4,4,0,4],[10,10,0,0,0,0,0],[10,14,10,14,10,0,0],[6,12,6,4,12,6,0],[9,2,2,4,4,9,0],[4,10,4,10,11,6,0],[4,4,0,0,0,0,0],[2,4,4,4,4,4,2],[8,4,4,4,4,4,8],[0,10,4,14,4,10,0],[0,0,4,14,4,0,0],[0,0,0,0,0,4,8],[0,0,0,14,0,0,0],[0,0,0,0,0,0,4],[1,2,2,4,4,8,8],[6,9,9,9,9,9,6],[4,12,4,4,4,4,14],[6,9,1,2,4,8,15],[14,1,6,1,1,9,6],[2,2,6,10,15,2,2],[15,8,14,1,1,9,6],[6,8,8,14,9,9,6],[15,1,2,4,4,4,4],[6,9,9,6,9,9,6],[6,9,9,7,1,1,6],[0,0,4,0,0,4,0],[0,0,4,0,0,4,8],[1,2,4,8,4,2,1],[0,0,14,0,14,0,0],[8,4,2,1,2,4,8],[6,9,1,2,4,0,4],[6,9,9,11,11,8,6],[6,9,9,15,9,9,9],[14,9,9,14,9,9,14],[6,9,8,8,8,9,6],[14,9,9,9,9,9,14],[15,8,8,14,8,8,15],[15,8,8,14,8,8,8],[6,9,8,11,9,9,6],[9,9,9,15,9,9,9],[14,4,4,4,4,4,14],[1,1,1,1,1,9,6],[9,9,10,12,10,9,9],[8,8,8,8,8,8,15],[9,15,15,9,9,9,9],[9,13,13,11,11,9,9],[6,9,9,9,9,9,6],[14,9,9,14,8,8,8],[6,9,9,9,9,11,7],[14,9,9,14,10,9,9],[6,9,8,6,1,9,6],[15,4,4,4,4,4,4],[9,9,9,9,9,9,6],[9,9,9,9,9,10,4],[9,9,9,9,15,15,9],[9,9,10,4,10,9,9],[9,9,10,4,4,4,4],[15,1,2,4,8,8,15],[6,4,4,4,4,4,6],[8,8,4,4,2,2,1],[12,4,4,4,4,4,12],[4,10,0,0,0,0,0],[0,0,0,0,0,0,15],[8,4,0,0,0,0,0],[0,0,6,1,7,9,7],[8,8,14,9,9,9,14],[0,0,7,8,8,8,7],[1,1,7,9,9,9,7],[0,0,6,9,15,8,7],[2,5,4,14,4,4,4],[0,0,7,9,7,1,6],[8,8,14,9,9,9,9],[4,0,12,4,4,4,14],[2,0,6,2,2,10,4],[8,8,9,10,12,10,9],[12,4,4,4,4,4,14],[0,0,14,15,13,9,9],[0,0,14,9,9,9,9],[0,0,6,9,9,9,6],[0,0,14,9,14,8,8],[0,0,7,9,7,1,1],[0,0,11,12,8,8,8],[0,0,7,8,6,1,14],[4,4,14,4,4,5,2],[0,0,9,9,9,9,7],[0,0,9,9,9,10,4],[0,0,9,9,13,15,6],[0,0,9,10,4,10,9],[0,0,9,9,7,1,6],[0,0,15,2,4,8,15],[2,4,4,8,4,4,2],[4,4,4,4,4,4,4],[8,4,4,2,4,4,8],[0,0,5,10,0,0,0],[0,0,0,0,0,0,0]];
+const ctx=$('#screen').getContext('2d');
+// Cache every text/semigraphics tile; upload one image per frame.
+const tiles=Array.from({length:256},(_,v)=>{
+ const tile=new Uint8Array(60);let c=v&127;if(c<32)c+=64;
+ for(let y=0;y<12;y++)for(let x=0;x<5;x++)tile[y*5+x]=(v&128)?!!(v&(1<<((y/4|0)*2+(x<2?0:1)))):y>=2&&y<9&&x<4&&!!(font[c-32][y-2]&(8>>x));
+ return tile;
+});
+const frame=ctx.createImageData(320,240);
+for(let i=3;i<frame.data.length;i+=4)frame.data[i]=255;
+function renderScreen(b){
+ if(b.length!==1025)throw Error('Invalid screen response');
+ const wide=!!(b[1024]&8),scale=wide?2:1,cell=5*scale;
+ for(let row=0;row<16;row++)for(let col=0;col<(wide?32:64);col++){
+  const tile=tiles[b[row*64+col*scale]];
+  for(let y=0;y<12;y++)for(let x=0;x<5;x++)for(let dx=0;dx<scale;dx++){
+   const i=((24+row*12+y)*320+col*cell+x*scale+dx)*4,on=tile[y*5+x];
+   frame.data[i]=on?114:0;frame.data[i+1]=on?255:0;frame.data[i+2]=on?130:0;
+  }
+ }
+ ctx.putImageData(frame,0,0);
+}
+async function poll(){const started=performance.now();try{
+ renderScreen(new Uint8Array(await(await request('/api/screen')).arrayBuffer()));
+ }catch(e){$('#status').textContent=e.message;}
+ setTimeout(poll,document.hidden?1000:Math.max(0,50-(performance.now()-started)));
+}
+async function pollStatus(){try{
+ const s=await(await request('/api/status')).json();if(Number.isInteger(s.audio_volume)&&!volumeSending&&!volumeTimer&&document.activeElement!==$('#volume')){volumeActual=s.audio_volume;showVolume(volumeActual);}$('#status').textContent=`${s.model} · ${s.wifi_mode||'Wi-Fi'} ${s.wifi_ip||''} · ${s.running?'running':'reset'} · flash ${(s.flash_used/1024).toFixed(0)} / ${(s.flash_total/1024).toFixed(0)} KB · tape motor ${s.tape_status&16?'on':'off'} · ${s.tape||''}`;
+ }catch(e){$('#status').textContent=e.message;}setTimeout(pollStatus,2000);
+}
+(async()=>{try{const c=await(await request('/api/config')).json();for(const [k,v]of Object.entries(c))if($('#configuration').elements[k])$('#configuration').elements[k].value=v;wifiFields();await refresh();}catch(e){note(e.message);}poll();pollStatus();pollDebug();})();
+
+document.querySelector('#uploadSystemRom').onclick=async()=>{
+ const button=document.querySelector('#uploadSystemRom'),message=document.querySelector('#romMessage');
+ const file=document.querySelector('#systemRom').files[0];
+ if(!file||file.size!==12288){message.textContent='Select a combined 12288-byte Model I Level II ROM.';return;}
+ button.disabled=true;try{
+  const response=await fetch('/api/files/model1-level2.rom',{method:'PUT',body:file});
+  if(!response.ok)throw Error(await response.text());
+  message.textContent='Saved. Restarting; reconnect to the badge page after boot.';
+  const restart=await fetch('/api/reboot',{method:'POST'});if(!restart.ok)throw Error(await restart.text());
+ }catch(error){message.textContent=error.message;}finally{button.disabled=false;}
+};
+</script></html>

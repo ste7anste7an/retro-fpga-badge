@@ -1,0 +1,33 @@
+{
+  "name": "Retro FPGA Badge",
+  "version": "1.0.0",
+  "chip": "ESP32-S3",
+  "flash_size": "8MB",
+  "mode": "initial",
+  "parts": [
+    {
+      "path": "firmware/bootloader.bin",
+      "offset": 0,
+      "size": 21088,
+      "sha256": "c5203c761265560a5ae7cc22fd238394b7f29c66879f3bf031cf790907a72d0e"
+    },
+    {
+      "path": "firmware/partitions.bin",
+      "offset": 32768,
+      "size": 3072,
+      "sha256": "599bbb8873e4219bbbd795e8199c6d821c44308f1cc4cad7f9b377d3e1fa9a04"
+    },
+    {
+      "path": "firmware/app.bin",
+      "offset": 65536,
+      "size": 1843856,
+      "sha256": "3398a95595efb5c0ee268b6ce561a11318aaa91f9f8796b2847a0ccae93ebf48"
+    },
+    {
+      "path": "firmware/storage.bin",
+      "offset": 2162688,
+      "size": 6225920,
+      "sha256": "5d2c95cdd0fb437eb9cfa86fb3ad881e222966185ec3ec7867c2c1b4b6b940e3"
+    }
+  ]
+}

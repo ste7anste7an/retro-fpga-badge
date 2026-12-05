@@ -1,0 +1,26 @@
+name: Build firmware
+on:
+  push:
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  esp32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v6.0.1
+          target: esp32s3
+          path: .
+          command: ./scripts/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retro-fpga-badge-firmware
+          path: |
+            site/
+            starter/bitstreams/*.bin
+            gameboy/bitstreams/*.bin

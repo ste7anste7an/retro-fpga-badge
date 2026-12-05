@@ -1,0 +1,37 @@
+menu "TRS-80 LCD and keyboard"
+config TRS_LCD_SCLK
+ int "ILI9341 SCLK GPIO"
+ default 41
+ range 0 48
+config TRS_LCD_MOSI
+ int "ILI9341 MOSI GPIO"
+ default 42
+ range 0 48
+config TRS_LCD_CS
+ int "ILI9341 CS GPIO"
+ default 9
+ range 0 48
+config TRS_LCD_DC
+ int "ILI9341 D/C GPIO (GPIO3 must not be externally driven at reset)"
+ default 3
+ range 0 48
+config TRS_LCD_RST
+ int "ILI9341 RESET GPIO (GPIO2 touch is disabled)"
+ default 2
+ range 0 48
+config TRS_LCD_CLOCK_MHZ
+ int "LCD SPI clock MHz"
+ default 20
+ range 1 40
+config TRS_LCD_MADCTL
+ hex "ILI9341 MADCTL orientation / BGR"
+ default 0x28
+config TRS_UART_TX
+ int "Keyboard/console UART TX GPIO"
+ default 43
+ range 0 48
+config TRS_UART_RX
+ int "Keyboard/console UART RX GPIO"
+ default 44
+ range 0 48
+endmenu

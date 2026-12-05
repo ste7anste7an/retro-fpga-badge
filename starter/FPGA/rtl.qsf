@@ -1,0 +1,45 @@
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE10E22C8
+set_global_assignment -name TOP_LEVEL_ENTITY top
+set_global_assignment -name SDC_FILE rtl.sdc
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "3.3-V LVTTL"
+set_location_assignment PIN_25 -to clk
+set_location_assignment PIN_67 -to sck
+set_location_assignment PIN_64 -to cs
+set_location_assignment PIN_66 -to mosi
+set_location_assignment PIN_65 -to miso
+set_location_assignment PIN_73 -to irq
+set_location_assignment PIN_111 -to leds[0]
+set_location_assignment PIN_115 -to leds[1]
+set_location_assignment PIN_121 -to leds[2]
+set_location_assignment PIN_125 -to leds[3]
+set_location_assignment PIN_127 -to leds[4]
+set_location_assignment PIN_129 -to leds[5]
+set_location_assignment PIN_133 -to leds[6]
+set_location_assignment PIN_136 -to leds[7]
+set_location_assignment PIN_138 -to leds[8]
+set_location_assignment PIN_143 -to leds[9]
+set_location_assignment PIN_119 -to leds[10]
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/top.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/spi_bridge.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/trs80_soc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/cassette.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/audio_dac.sv
+set_global_assignment -name VERILOG_FILE ../RTL/tv80/tv80s.v
+set_global_assignment -name VERILOG_FILE ../RTL/tv80/tv80_core.v
+set_global_assignment -name VERILOG_FILE ../RTL/tv80/tv80_alu.v
+set_global_assignment -name VERILOG_FILE ../RTL/tv80/tv80_mcode.v
+set_global_assignment -name VERILOG_FILE ../RTL/tv80/tv80_reg.v
+set_global_assignment -name SEARCH_PATH ../RTL
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/trs80_vga.sv
+set_global_assignment -name VERILOG_FILE ../RTL/video_clock.v
+set_location_assignment PIN_38 -to vga_green
+set_location_assignment PIN_39 -to vga_hsync
+set_location_assignment PIN_42 -to vga_vsync
+set_global_assignment -name SYSTEMVERILOG_FILE ../RTL/ps2_receiver.sv
+set_location_assignment PIN_43 -to ps2_clk
+set_location_assignment PIN_44 -to ps2_data
+set_location_assignment PIN_46 -to audio_out
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to ps2_clk
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to ps2_data
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 4
