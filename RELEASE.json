@@ -21,5 +21,17 @@
     "commercial_system_rom_excluded": "passed",
     "physical_flash_of_public_build": "not performed",
     "github_pages_deployment": "not performed"
+  },
+  "screenshots": {
+    "docs/images/trs80-cosmic-fighter.png": {
+      "sha256": "f48dbc54aedb67e60831fcc9c67ca57ce2e2a80298f7094d0725dfe83a659f03",
+      "source": "Live browser capture from the physical badge",
+      "size_bytes": 133779
+    },
+    "docs/images/gameboy-tetris.png": {
+      "sha256": "ffd4ced587148b1fae2bcbcbddb306133b1054c1af592570c72b59c30bf04b1c",
+      "source": "Live browser capture from the physical badge",
+      "size_bytes": 113760
+    }
   }
 }

@@ -1,9 +1,21 @@
 # Retro FPGA Badge — TRS-80 and Game Boy
 
-A combined ESP32-S3 / AGM AG10KL144H firmware for the **TU Delft CTF 2026 badge**.
-Select a TRS-80 Model I or Game Boy from a Wi-Fi web page. The ESP32 loads the
-selected FPGA bitstream over passive serial at boot; both images are embedded
-in one application, so changing emulators does not require reflashing.
+The **AGM AG10KL144H FPGA** on the **TU Delft CTF 2026 badge** runs the hardware
+cores that emulate two classic machines: the **TRS-80 Model I**, a home computer
+introduced in **1977**, and the **original Nintendo Game Boy**, the handheld
+game console introduced in **1989**. One emulator runs at a time. The FPGA
+executes the emulated machine and also generates the **green VGA video signal**
+and **mono sound output**.
+
+The **ESP32-S3 bridges the FPGA video to a web browser over Wi-Fi**, reading
+screen data through SPI and serving the browser interface. It also drives the
+optional ILI9341 TFT, handles web/gamepad controls and flash storage, and loads
+the selected FPGA bitstream over passive serial at boot. Both FPGA images are
+embedded in one ESP32 application, so switching emulators needs no reflashing.
+
+The actual FPGA is the AGM AG10KL144H. The FPGA build uses Altera/Intel Quartus
+as its synthesis front end and AGM Supra to produce the AGM device bitstream;
+the Intel/Altera device names in those synthesis projects are tool targets.
 
 - Browser, 320×240 ILI9341 TFT, and green VGA display outputs.
 - Direct BLE gamepad, browser keyboard and PS/2 keyboard input.
@@ -13,6 +25,18 @@ in one application, so changing emulators does not require reflashing.
   four-channel mono sound. MBC, cartridge RAM and CGB-only games are unsupported.
 - Shared Wi-Fi, boot choice, TFT wiring, adjustable backlight and configurable
   gamepad mappings. FPGA audio volume starts muted.
+
+## Screenshots
+
+Live browser captures from the physical badge, running user-supplied games.
+
+**Game Boy — Tetris**
+
+![Game Boy core running Tetris on the FPGA, viewed through the ESP32 web interface](docs/images/gameboy-tetris.png)
+
+**TRS-80 — Cosmic Fighter**
+
+![TRS-80 core running Cosmic Fighter on the FPGA, viewed through the ESP32 web interface](docs/images/trs80-cosmic-fighter.png)
 
 ## Install without a compiler
 
